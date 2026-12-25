@@ -105,6 +105,10 @@ public enum AppMain {
             exit(0)
 
         case .command:
+            // Keep headless modes out of the Dock: NSAppleScript/HIToolbox otherwise checks the
+            // bundle in as a foreground app (the bundle intentionally omits LSUIElement so
+            // Finder/Spotlight launches still bring the settings window to the front).
+            NSApplication.shared.setActivationPolicy(.prohibited)
             runThenExit { await Commands(cli: App.cli, tools: component.tools).run(words) }
 
         case .settings:
@@ -115,6 +119,8 @@ public enum AppMain {
             runThenExit { await modes[word]!(words) }
 
         case .serve:
+            // Keep headless modes out of the Dock (see .command above).
+            NSApplication.shared.setActivationPolicy(.prohibited)
             let service = Service(name: product.command, version: version, instructions: component.instructions,
                                   tools: component.tools, exposure: AppSettings.exposure)
             runThenExit {
